@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ADR-0014 repository hygiene checks for AI-friendly code repositories.
+"""Repository hygiene checks for AI-friendly code repositories.
 
 Checks:
   1. Source files over 800 lines (error) or over 400 lines (warning, listed only with --verbose).
