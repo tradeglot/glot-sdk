@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./Cargo.lock)",
+      "Read(./pnpm-lock.yaml)",
+      "Read(./package-lock.json)",
+      "Read(./**/generated/**)",
+      "Read(./corpus/**)",
+      "Read(./**/fixtures/**)",
+      "Read(./bench/data/**)",
+      "Read(./target/**)",
+      "Read(./**/dist/**)",
+      "Read(./**/node_modules/**)"
+    ]
+  }
+}

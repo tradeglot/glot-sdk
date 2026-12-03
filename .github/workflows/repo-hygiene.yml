@@ -1,0 +1,16 @@
+name: repo-hygiene
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: File size, generated files, context files
+        run: python3 scripts/check_repo_hygiene.py --base "origin/${{ github.base_ref }}"
+      - name: Links resolve and no private references
+        run: python3 scripts/check_public.py
