@@ -1,1 +1,6 @@
 * text=auto eol=lf
+**/generated/** linguist-generated=true -diff
+Cargo.lock linguist-generated=true -diff
+pnpm-lock.yaml linguist-generated=true -diff
+package-lock.json linguist-generated=true -diff
+corpus/** linguist-vendored=true
