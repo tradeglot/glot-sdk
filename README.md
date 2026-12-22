@@ -10,7 +10,7 @@
 </div>
 <!-- /tradeglot:header -->
 
-> **Status: beta, not published yet.** The SDKs work against the live API from this repository; the packages are not on npm or PyPI yet. Names can change before 1.0.
+> **Status: beta.** The SDKs work against the live API. Names can change before 1.0.
 
 ```python
 from tradeglot import TradeGlot

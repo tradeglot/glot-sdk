@@ -22,7 +22,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, registry-url: "https://registry.npmjs.org" }
       - run: npm ci && npm run typecheck && npm run build && npm test
-      - run: npm publish --provenance --access public
+      # Stages the version; a maintainer approves it on npmjs.com with 2FA before anyone can install it.
+      - run: npx --yes npm@11.21.3 stage publish --provenance --access public
         env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
   python:
     if: inputs.sdk == 'python' && github.ref == 'refs/heads/main'
