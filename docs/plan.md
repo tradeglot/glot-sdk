@@ -1,21 +1,25 @@
-# SDK plan (draft)
+# SDK design
 
-## Order of work
+## How it fits together
 
-1. The OpenAPI description of the public API lands in `openapi/` with examples, validated in CI.
-2. Generators are chosen per language and pinned; generated code goes in `*/generated/` and is never edited by hand (CI fails when generated files change without a contract change).
-3. The hand-written layer per language: client construction, auth, pagination, retries, errors with the API's error codes.
-4. Contract tests run each SDK against a mock server built from the same OpenAPI description.
-5. Releases: one tag per SDK version, published to npm, PyPI and the Go module proxy.
+1. [`openapi/tradeglot.yaml`](../openapi/tradeglot.yaml) is the contract: REST paths, the hosted tools (`x-tools`), and one schema with an example per type. It describes what the servers answer today, not plans.
+2. `scripts/generate.py` writes the types of all three SDKs. Generated files are never edited by hand; CI fails when they are out of date.
+3. A thin hand-written layer per language adds sign-in, retries, paging and errors.
+4. `scripts/mock_server.py` serves the contract's examples. The tests of all three SDKs run against it, so they cannot drift apart.
+
+A small generator of our own was chosen over openapi-generator: the SDKs need no dependency at run time, decimals keep every digit, and most calls are tool calls, which general generators do not model.
 
 ## Rules
 
-- No SDK method may let AI tools place real-money orders; scopes decide what a token can do, and AI tokens have no trading scope.
-- Money and prices never pass through floating point.
-- Every request and response type has an example in the OpenAPI description.
-- Breaking changes need a new major version of the API first.
+- Only code tools and reads. No method places, changes, cancels or drafts an order, or moves funds; `scripts/check_contract.py` refuses such a tool.
+- Prices and money never pass through a float: text in TypeScript, `Decimal` in Python, `Decimal` (text) in Go. Exception: the figures `risk` works out (`risk`, `riskPct`, `rules`) arrive as JSON numbers and are plain numbers in TypeScript.
+- Unknown fields are ignored, so the API can add fields without breaking a program.
+- Calls that only read are retried after 429, 502, 503, 504 or a lost connection. Token requests and unknown tools are sent once. A `Retry-After` above 10 seconds is returned to the caller.
+- The access token goes to the hub only, never to the other hosts, and redirects do not carry it.
+- Breaking changes of the API or an SDK need a new major version after 1.0; before 1.0, a new minor version.
 
-## Open questions
+## Later
 
-- Generators: openapi-generator, or smaller per-language tools with better output.
-- Whether streaming (WebSocket) clients belong here or in separate packages.
+- Live price stream, once the API has a public one.
+- Backtests, once the hosted server offers them.
+- An asyncio client for Python, if people ask for it.

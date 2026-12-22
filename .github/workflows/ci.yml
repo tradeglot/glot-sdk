@@ -6,8 +6,41 @@ on:
 permissions:
   contents: read
 jobs:
-  docs:
+  contract:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python3 -m venv --clear .venv && .venv/bin/python -m pip install -q pyyaml==6.0.3 jsonschema==4.25.1
+      - run: .venv/bin/python scripts/check_contract.py
+      - run: scripts/with_go.sh .venv/bin/python scripts/generate.py --check
       - run: python3 scripts/check_public.py
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run typecheck && npm run build && npm test
+        working-directory: typescript
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { python: ["3.11", "3.13"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: python -m venv --clear .venv && .venv/bin/python -m pip install -q pytest==8.4.2 mypy==1.18.2 hatchling==1.33.0
+      - run: ../.venv/bin/python -m mypy && ../.venv/bin/python -m pytest -q
+        working-directory: python
+      - run: cp LICENSE NOTICE python/
+      - run: ../.venv/bin/python -m hatchling build
+        working-directory: python
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ../scripts/with_go.sh bash -c 'test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...'
+        working-directory: go

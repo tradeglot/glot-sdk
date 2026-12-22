@@ -8,3 +8,12 @@ __pycache__/
 .pytest_cache/
 coverage/
 *.log
+
+# Copied from the root when a package is built
+typescript/LICENSE
+typescript/NOTICE
+python/LICENSE
+python/NOTICE
+.mypy_cache/
+.tradeglot-session.json
+.tools/

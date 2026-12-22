@@ -1,0 +1,2536 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "TradeGlot public API",
+  "version": "0.1.0",
+  "summary": "Glot code tools, reference prices, money-rule checks and read-only account data.",
+  "description": "Beta: names and fields may change before 1.0. Nothing here places, changes or cancels an order or moves funds. Prices are TradeGlot reference prices, not broker quotes. Information only, not investment advice. Trading involves a high risk of losing money.",
+  "license": {
+   "name": "Apache-2.0",
+   "identifier": "Apache-2.0"
+  }
+ },
+ "servers": [
+  {
+   "url": "https://mcp.tradeglot.com",
+   "description": "Hosted tools (sign-in)"
+  }
+ ],
+ "paths": {
+  "/mcp": {
+   "post": {
+    "operationId": "callTool",
+    "summary": "Call one hosted tool",
+    "description": "MCP over stateless Streamable HTTP: one JSON-RPC message per POST. No initialize call is needed. The tools the SDKs wrap are listed in `x-tools`. Limit: 60 calls a minute per person.",
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "jsonrpc",
+         "id",
+         "method"
+        ],
+        "properties": {
+         "jsonrpc": {
+          "const": "2.0"
+         },
+         "id": {
+          "type": "integer"
+         },
+         "method": {
+          "enum": [
+           "tools/call",
+           "tools/list"
+          ]
+         },
+         "params": {
+          "type": "object"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "The JSON-RPC reply; the typed result is in `result.structuredContent`."
+     },
+     "401": {
+      "description": "Sign-in required or token expired"
+     },
+     "429": {
+      "description": "Too many calls; wait for `Retry-After` seconds"
+     }
+    },
+    "x-tools": [
+     {
+      "name": "glot_compile_check",
+      "method": "glot.check",
+      "scope": "code",
+      "result": "CheckResult",
+      "anonymous": "compile_check",
+      "args": {
+       "type": "object",
+       "required": [
+        "source"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "source": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "glot_convert_code",
+      "method": "glot.convertPine",
+      "scope": "code",
+      "result": "Conversion",
+      "anonymous": "convert_code",
+      "args": {
+       "type": "object",
+       "required": [
+        "source",
+        "from"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "source": {
+         "type": "string"
+        },
+        "from": {
+         "const": "pine"
+        }
+       }
+      }
+     },
+     {
+      "name": "glot_run_tests",
+      "method": "glot.runTests",
+      "scope": "code",
+      "result": "TestRun",
+      "anonymous": "run_tests",
+      "args": {
+       "type": "object",
+       "required": [
+        "source"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "source": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "market_list_symbols",
+      "method": "market.symbols",
+      "scope": "market:read",
+      "result": "SymbolList",
+      "args": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {}
+      }
+     },
+     {
+      "name": "market_get_quote",
+      "method": "market.quote",
+      "scope": "market:read",
+      "result": "Quote",
+      "args": {
+       "type": "object",
+       "required": [
+        "symbol"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "symbol": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "market_get_candles",
+      "method": "market.candles",
+      "scope": "market:read",
+      "result": "CandleSeries",
+      "args": {
+       "type": "object",
+       "required": [
+        "symbol"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "symbol": {
+         "type": "string"
+        },
+        "timeframe": {
+         "enum": [
+          "M1",
+          "M5",
+          "M15",
+          "M30",
+          "H1",
+          "H4",
+          "D1"
+         ]
+        },
+        "limit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 500
+        }
+       }
+      }
+     },
+     {
+      "name": "risk_check_order",
+      "method": "risk.checkOrder",
+      "scope": "market:read",
+      "result": "OrderCheck",
+      "args": {
+       "$ref": "#/components/schemas/OrderDraft"
+      }
+     },
+     {
+      "name": "account_list_connections",
+      "method": "account.connections",
+      "scope": "account:read",
+      "result": "ConnectionList",
+      "args": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {}
+      }
+     },
+     {
+      "name": "account_get_balances",
+      "method": "account.balances",
+      "scope": "account:read",
+      "result": "BalanceList",
+      "args": {
+       "type": "object",
+       "required": [
+        "venue"
+       ],
+       "additionalProperties": false,
+       "properties": {
+        "venue": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     {
+      "name": "account_get_positions",
+      "method": "account.positions",
+      "scope": "account:read",
+      "result": "PositionList",
+      "args": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {}
+      }
+     }
+    ]
+   }
+  },
+  "/api/mcp": {
+   "servers": [
+    {
+     "url": "https://studio-preview.tradeglot.com",
+     "description": "Glot code tools without sign-in"
+    }
+   ],
+   "post": {
+    "operationId": "callPublicTool",
+    "summary": "The three Glot code tools, no account needed",
+    "description": "The same JSON-RPC messages as `/mcp`; tool names have no `glot_` prefix. Rate limited per address.",
+    "responses": {
+     "200": {
+      "description": "The JSON-RPC reply"
+     },
+     "429": {
+      "description": "Too many calls"
+     }
+    }
+   }
+  },
+  "/api/feed/v1/calendar": {
+   "servers": [
+    {
+     "url": "https://studio-preview.tradeglot.com"
+    }
+   ],
+   "get": {
+    "operationId": "getCalendar",
+    "summary": "Official release dates of economic statistics and central bank decisions",
+    "parameters": [
+     {
+      "name": "from",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "`YYYY-MM-DD` or a UTC time; default yesterday"
+     },
+     {
+      "name": "to",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "At most 100 days after `from`"
+     },
+     {
+      "name": "currencies",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Comma-separated, for example `USD,EUR`"
+     },
+     {
+      "name": "impact",
+      "in": "query",
+      "schema": {
+       "enum": [
+        "low",
+        "medium",
+        "high"
+       ]
+      },
+      "description": "Lowest impact to include"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Events in time order",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Calendar"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad range or impact: `{ error }`"
+     }
+    }
+   }
+  },
+  "/scripts": {
+   "servers": [
+    {
+     "url": "https://id.tradeglot.com"
+    }
+   ],
+   "get": {
+    "operationId": "listScripts",
+    "summary": "Scripts listed in the community library",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "schema": {
+       "enum": [
+        "indicator",
+        "strategy",
+        "expert",
+        "library"
+       ]
+      }
+     },
+     {
+      "name": "sort",
+      "in": "query",
+      "schema": {
+       "enum": [
+        "new",
+        "name",
+        "used"
+       ]
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "One page of up to 30 scripts",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScriptPage"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/scripts/{owner}/{slug}": {
+   "servers": [
+    {
+     "url": "https://id.tradeglot.com"
+    }
+   ],
+   "get": {
+    "operationId": "getScript",
+    "summary": "One script with its versions",
+    "parameters": [
+     {
+      "name": "owner",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The script",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "script"
+         ],
+         "properties": {
+          "script": {
+           "$ref": "#/components/schemas/ScriptDetail"
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "No such script",
+      "or not visible": null
+     }
+    }
+   }
+  },
+  "/scripts/{owner}/{slug}/source": {
+   "servers": [
+    {
+     "url": "https://id.tradeglot.com"
+    }
+   ],
+   "get": {
+    "operationId": "getScriptSource",
+    "summary": "Source of an open script",
+    "parameters": [
+     {
+      "name": "owner",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "version",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "description": "Default the newest"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The source",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScriptSource"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "The author keeps the code hidden: `{ error: \"code_hidden\" }`"
+     },
+     "404": {
+      "description": "No such script or version"
+     }
+    }
+   }
+  },
+  "/oauth/register": {
+   "servers": [
+    {
+     "url": "https://id.tradeglot.com"
+    }
+   ],
+   "post": {
+    "operationId": "registerClient",
+    "summary": "Register an app once (RFC 7591); keep the client id",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "client_name",
+         "redirect_uris"
+        ],
+        "properties": {
+         "client_name": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "redirect_uris": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+           "type": "string"
+          },
+          "description": "`https`, or `http` on localhost"
+         },
+         "token_endpoint_auth_method": {
+          "const": "none"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Registered",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClientRegistration"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/oauth/authorize": {
+   "servers": [
+    {
+     "url": "https://id.tradeglot.com"
+    }
+   ],
+   "get": {
+    "operationId": "authorize",
+    "summary": "The page where the person signs in and allows the app (PKCE S256 required)",
+    "responses": {
+     "302": {
+      "description": "Back to the app with `code`, `state` and `iss`"
+     }
+    }
+   }
+  },
+  "/oauth/token": {
+   "servers": [
+    {
+     "url": "https://id.tradeglot.com"
+    }
+   ],
+   "post": {
+    "operationId": "getToken",
+    "summary": "Exchange a code, or refresh",
+    "description": "Every refresh returns a new refresh token. Sending an old one again ends the whole grant, so store the new one at once and never retry a refresh blindly.",
+    "responses": {
+     "200": {
+      "description": "Tokens",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TokenResponse"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "`{ error, error_description }`"
+     }
+    }
+   }
+  },
+  "/oauth/revoke": {
+   "servers": [
+    {
+     "url": "https://id.tradeglot.com"
+    }
+   ],
+   "post": {
+    "operationId": "revokeToken",
+    "summary": "End the grant a token belongs to",
+    "responses": {
+     "200": {
+      "description": "Revoked or already gone"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "bearer": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "An OAuth access token from TradeGlot ID (1 hour), or an API token from the person's account, which carries the `code` scope only."
+   }
+  },
+  "schemas": {
+   "Diagnostic": {
+    "type": "object",
+    "description": "One finding of the Glot checker.",
+    "required": [
+     "line",
+     "column",
+     "code",
+     "severity",
+     "message"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer"
+     },
+     "column": {
+      "type": "integer"
+     },
+     "code": {
+      "type": "string",
+      "description": "`GLT-` error code"
+     },
+     "severity": {
+      "type": "string",
+      "description": "`error`, `warning` or `note`"
+     },
+     "message": {
+      "type": "string"
+     },
+     "fix": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "Suggested fix"
+     }
+    },
+    "example": {
+     "line": 1,
+     "column": 1,
+     "code": "GLT-E0001",
+     "severity": "error",
+     "message": "a Glot file must start with `glot <version>`",
+     "fix": "Fix the source at the reported line and column"
+    }
+   },
+   "PortabilityGap": {
+    "type": "object",
+    "description": "What a strategy still lacks to run on any account.",
+    "required": [
+     "id",
+     "points",
+     "fix"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "points": {
+      "type": "integer"
+     },
+     "fix": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "id": "slippage_and_risk_block",
+     "points": 15,
+     "fix": "add a risk block and max_slippage"
+    }
+   },
+   "Portability": {
+    "type": "object",
+    "description": "How well a strategy or expert runs on any account, 0 to 100.",
+    "required": [
+     "score",
+     "missing"
+    ],
+    "properties": {
+     "score": {
+      "type": "integer"
+     },
+     "missing": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/PortabilityGap"
+      }
+     }
+    },
+    "example": {
+     "score": 85,
+     "missing": [
+      {
+       "id": "slippage_and_risk_block",
+       "points": 15,
+       "fix": "add a risk block and max_slippage"
+      }
+     ]
+    }
+   },
+   "CheckResult": {
+    "type": "object",
+    "description": "Result of checking Glot source.",
+    "required": [
+     "handle",
+     "ok",
+     "diagnostics",
+     "portability"
+    ],
+    "properties": {
+     "handle": {
+      "type": "string",
+      "description": "`src:` handle, a hash of the source"
+     },
+     "ok": {
+      "type": "boolean",
+      "description": "No errors"
+     },
+     "diagnostics": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Diagnostic"
+      }
+     },
+     "portability": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Portability"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Strategies and experts only"
+     }
+    },
+    "example": {
+     "handle": "src:sha256:660d73e2266a11122beaf783fda4a4dcf7c04e63c921960d65eba2ce306efb9a",
+     "ok": true,
+     "diagnostics": [],
+     "portability": {
+      "score": 85,
+      "missing": [
+       {
+        "id": "slippage_and_risk_block",
+        "points": 15,
+        "fix": "add a risk block and max_slippage"
+       }
+      ]
+     }
+    }
+   },
+   "ConversionSummary": {
+    "type": "object",
+    "description": "Counts of the conversion report.",
+    "required": [
+     "converted",
+     "warnings",
+     "notConverted",
+     "needsFix",
+     "behaviorChanges",
+     "displayNotes",
+     "compatUsed"
+    ],
+    "properties": {
+     "converted": {
+      "type": "integer"
+     },
+     "warnings": {
+      "type": "integer"
+     },
+     "notConverted": {
+      "type": "integer"
+     },
+     "needsFix": {
+      "type": "integer"
+     },
+     "behaviorChanges": {
+      "type": "integer"
+     },
+     "displayNotes": {
+      "type": "integer"
+     },
+     "compatUsed": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "example": {
+     "converted": 5,
+     "warnings": 1,
+     "notConverted": 1,
+     "needsFix": 1,
+     "behaviorChanges": 1,
+     "displayNotes": 1,
+     "compatUsed": []
+    }
+   },
+   "ConversionItem": {
+    "type": "object",
+    "description": "One line of the conversion report.",
+    "required": [
+     "line",
+     "code",
+     "severity",
+     "group",
+     "message"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer",
+      "description": "Line in the Pine source"
+     },
+     "code": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "severity": {
+      "type": "string",
+      "description": "`note`, `warning` or `not_converted`"
+     },
+     "group": {
+      "type": "string",
+      "description": "`needs_fix`, `behavior` or `display`"
+     },
+     "message": {
+      "type": "string"
+     },
+     "hint": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "example": {
+     "line": 7,
+     "code": null,
+     "severity": "not_converted",
+     "group": "needs_fix",
+     "message": "`ticker.renko` has no mapping in this converter version",
+     "hint": "rewrite this line by hand in Glot"
+    }
+   },
+   "Conversion": {
+    "type": "object",
+    "description": "Glot source converted from Pine Script, with the report.",
+    "required": [
+     "glot",
+     "reportId",
+     "summary",
+     "lineMap",
+     "items"
+    ],
+    "properties": {
+     "glot": {
+      "type": "string",
+      "description": "The Glot source"
+     },
+     "reportId": {
+      "type": "string"
+     },
+     "summary": {
+      "$ref": "#/components/schemas/ConversionSummary"
+     },
+     "lineMap": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      },
+      "description": "Pairs of Pine line and Glot line"
+     },
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ConversionItem"
+      }
+     }
+    },
+    "example": {
+     "glot": "glot 0.3\n\nindicator \"EMA\"\n\nplot(ta.ema(close, 20))\n",
+     "reportId": "conv-pine-05b5b143bee74190",
+     "summary": {
+      "converted": 2,
+      "warnings": 0,
+      "notConverted": 0,
+      "needsFix": 0,
+      "behaviorChanges": 0,
+      "displayNotes": 0,
+      "compatUsed": []
+     },
+     "lineMap": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "items": []
+    }
+   },
+   "TestFailure": {
+    "type": "object",
+    "description": "Why a test failed.",
+    "required": [
+     "line",
+     "message"
+    ],
+    "properties": {
+     "line": {
+      "type": "integer"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "line": 12,
+     "message": "expected true"
+    }
+   },
+   "TestResult": {
+    "type": "object",
+    "description": "One `test` block.",
+    "required": [
+     "name",
+     "line",
+     "status",
+     "failures",
+     "error"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "line": {
+      "type": "integer"
+     },
+     "status": {
+      "type": "string",
+      "description": "`pass`, `fail` or `error`"
+     },
+     "failures": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/TestFailure"
+      }
+     },
+     "error": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TestFailure"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "example": {
+     "name": "doubles",
+     "line": 7,
+     "status": "pass",
+     "failures": [],
+     "error": null
+    }
+   },
+   "TestRun": {
+    "type": "object",
+    "description": "Result of running the `test` blocks of Glot source.",
+    "required": [
+     "entry",
+     "tests",
+     "passed",
+     "failed"
+    ],
+    "properties": {
+     "entry": {
+      "type": "string"
+     },
+     "tests": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/TestResult"
+      }
+     },
+     "passed": {
+      "type": "integer"
+     },
+     "failed": {
+      "type": "integer"
+     }
+    },
+    "example": {
+     "entry": "main.glot",
+     "tests": [
+      {
+       "name": "doubles",
+       "line": 7,
+       "status": "pass",
+       "failures": [],
+       "error": null
+      }
+     ],
+     "passed": 1,
+     "failed": 0
+    }
+   },
+   "MarketSymbol": {
+    "type": "object",
+    "description": "A symbol with a TradeGlot reference price.",
+    "required": [
+     "symbol",
+     "name",
+     "session"
+    ],
+    "properties": {
+     "symbol": {
+      "type": "string",
+      "description": "TradeGlot id, for example `TG:FX:XAUUSD`"
+     },
+     "name": {
+      "type": "string"
+     },
+     "tickSize": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "session": {
+      "type": "string",
+      "description": "`24x5` or `24x7`"
+     },
+     "currency": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "symbol": "TG:FX:XAUUSD",
+     "name": "XAUUSD",
+     "tickSize": "0.01",
+     "session": "24x5",
+     "currency": "USD"
+    }
+   },
+   "SymbolList": {
+    "type": "object",
+    "description": "Symbols with a reference price.",
+    "required": [
+     "source",
+     "symbols"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "symbols": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/MarketSymbol"
+      }
+     }
+    },
+    "example": {
+     "source": "TradeGlot reference price",
+     "symbols": [
+      {
+       "symbol": "TG:FX:XAUUSD",
+       "name": "XAUUSD",
+       "tickSize": "0.01",
+       "session": "24x5",
+       "currency": "USD"
+      }
+     ]
+    }
+   },
+   "Quote": {
+    "type": "object",
+    "description": "Last reference price. Not a broker quote; your broker's prices can differ.",
+    "required": [
+     "source",
+     "symbol",
+     "price",
+     "time",
+     "status"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "symbol": {
+      "type": "string"
+     },
+     "price": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "time": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "status": {
+      "type": "string",
+      "description": "`live` or `stale`"
+     }
+    },
+    "example": {
+     "source": "TradeGlot reference price",
+     "symbol": "TG:FX:XAUUSD",
+     "price": "4116.40",
+     "time": "2026-12-22T12:44:00.000Z",
+     "status": "live"
+    }
+   },
+   "Candle": {
+    "type": "object",
+    "description": "One candle; `time` is its opening time in UTC.",
+    "required": [
+     "time",
+     "open",
+     "high",
+     "low",
+     "close"
+    ],
+    "properties": {
+     "time": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "open": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "high": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "low": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "close": {
+      "type": "string",
+      "format": "decimal"
+     }
+    },
+    "example": {
+     "time": "2026-12-22T11:00:00.000Z",
+     "open": "4116.40",
+     "high": "4120.93",
+     "low": "4112.35",
+     "close": "4118.57"
+    }
+   },
+   "CandleSeries": {
+    "type": "object",
+    "description": "Recent candles, oldest first; the last one can still be running.",
+    "required": [
+     "source",
+     "symbol",
+     "timeframe",
+     "status",
+     "candles"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "symbol": {
+      "type": "string"
+     },
+     "timeframe": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "description": "`live` or `stale`"
+     },
+     "candles": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Candle"
+      }
+     }
+    },
+    "example": {
+     "source": "TradeGlot reference price",
+     "symbol": "TG:FX:XAUUSD",
+     "timeframe": "H1",
+     "status": "live",
+     "candles": [
+      {
+       "time": "2026-12-22T11:00:00.000Z",
+       "open": "4116.40",
+       "high": "4120.93",
+       "low": "4112.35",
+       "close": "4118.57"
+      },
+      {
+       "time": "2026-12-22T12:00:00.000Z",
+       "open": "4118.53",
+       "high": "4119.76",
+       "low": "4109.96",
+       "close": "4110.02"
+      }
+     ]
+    }
+   },
+   "OrderDraft": {
+    "type": "object",
+    "description": "A draft order to check. Checking never sends anything.",
+    "x-request": true,
+    "required": [
+     "symbol",
+     "side",
+     "lots",
+     "entry",
+     "equity"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "symbol": {
+      "type": "string"
+     },
+     "side": {
+      "type": "string",
+      "enum": [
+       "BUY",
+       "SELL"
+      ]
+     },
+     "lots": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "entry": {
+      "type": "string",
+      "format": "decimal",
+      "description": "Entry price"
+     },
+     "equity": {
+      "type": "string",
+      "format": "decimal",
+      "description": "Account equity in the account currency"
+     },
+     "sl": {
+      "type": "string",
+      "format": "decimal",
+      "description": "Stop loss price"
+     },
+     "tp": {
+      "type": "string",
+      "format": "decimal",
+      "description": "Take profit price"
+     },
+     "unit": {
+      "type": "string",
+      "format": "decimal",
+      "description": "Money per 1.0 price move per lot; needed to work out the risk"
+     },
+     "todayPnl": {
+      "type": "string",
+      "format": "decimal",
+      "description": "Today's profit or loss, negative for a loss"
+     },
+     "open_orders": {
+      "type": "integer",
+      "description": "Orders open now"
+     },
+     "peak_equity": {
+      "type": "string",
+      "format": "decimal",
+      "description": "Highest equity so far"
+     },
+     "currency": {
+      "type": "string",
+      "description": "Account currency for messages; default USD"
+     }
+    },
+    "example": {
+     "symbol": "XAUUSD",
+     "side": "BUY",
+     "lots": "0.10",
+     "entry": "4116.40",
+     "sl": "4106.40",
+     "equity": "10000.00",
+     "unit": "100",
+     "open_orders": 0
+    }
+   },
+   "RiskReason": {
+    "type": "object",
+    "description": "Why a draft does not fit the rules.",
+    "required": [
+     "code",
+     "message"
+    ],
+    "properties": {
+     "code": {
+      "type": "string",
+      "description": "For example `STOP_REQUIRED` or `RISK_ABOVE_LIMIT`"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "code": "STOP_REQUIRED",
+     "message": "Money rules: every order needs a stop loss."
+    }
+   },
+   "MoneyRules": {
+    "type": "object",
+    "description": "The person's own money rules, set in TradeGlot.",
+    "required": [
+     "maxRiskPct",
+     "requireStop",
+     "maxLots",
+     "dailyLossPct",
+     "maxOpen",
+     "pauseDrawdownPct"
+    ],
+    "properties": {
+     "maxRiskPct": {
+      "type": "number",
+      "format": "decimal"
+     },
+     "requireStop": {
+      "type": "boolean"
+     },
+     "maxLots": {
+      "type": "number",
+      "format": "decimal"
+     },
+     "dailyLossPct": {
+      "type": "number",
+      "format": "decimal"
+     },
+     "maxOpen": {
+      "type": "integer"
+     },
+     "pauseDrawdownPct": {
+      "type": "number",
+      "format": "decimal"
+     }
+    },
+    "example": {
+     "maxRiskPct": 1,
+     "requireStop": true,
+     "maxLots": 1,
+     "dailyLossPct": 3,
+     "maxOpen": 3,
+     "pauseDrawdownPct": 8
+    }
+   },
+   "OrderCheck": {
+    "type": "object",
+    "description": "Verdict on a draft order. A check only; no order was sent.",
+    "required": [
+     "ok",
+     "reasons",
+     "risk",
+     "riskPct",
+     "notChecked",
+     "rules"
+    ],
+    "properties": {
+     "ok": {
+      "type": "boolean"
+     },
+     "reasons": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RiskReason"
+      }
+     },
+     "risk": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "format": "decimal",
+      "description": "Money at risk from entry to stop"
+     },
+     "riskPct": {
+      "type": [
+       "number",
+       "null"
+      ],
+      "format": "decimal",
+      "description": "Risk as a percentage of equity"
+     },
+     "notChecked": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Rules that lacked the figures to be checked"
+     },
+     "rules": {
+      "$ref": "#/components/schemas/MoneyRules"
+     }
+    },
+    "example": {
+     "ok": true,
+     "reasons": [],
+     "risk": 100,
+     "riskPct": 1,
+     "notChecked": [
+      "pauseDrawdownPct"
+     ],
+     "rules": {
+      "maxRiskPct": 1,
+      "requireStop": true,
+      "maxLots": 1,
+      "dailyLossPct": 3,
+      "maxOpen": 3,
+      "pauseDrawdownPct": 8
+     }
+    }
+   },
+   "Connection": {
+    "type": "object",
+    "description": "A venue or MetaTrader terminal the person connected.",
+    "required": [
+     "venue",
+     "name",
+     "via",
+     "connectedAt",
+     "balancesReadable"
+    ],
+    "properties": {
+     "venue": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "via": {
+      "type": "string",
+      "description": "`oauth`, `api_key` or `terminal`"
+     },
+     "connectedAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     },
+     "balancesReadable": {
+      "type": "boolean"
+     },
+     "positionsReadable": {
+      "type": "boolean"
+     },
+     "status": {
+      "type": "string",
+      "description": "Terminals only"
+     },
+     "lastSeenAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "Terminals only"
+     }
+    },
+    "example": {
+     "venue": "coinbase",
+     "name": "Coinbase",
+     "via": "oauth",
+     "connectedAt": "2026-12-20T09:00:00.000Z",
+     "balancesReadable": true
+    }
+   },
+   "AvailableVenue": {
+    "type": "object",
+    "description": "A venue the person can connect.",
+    "required": [
+     "venue",
+     "name"
+    ],
+    "properties": {
+     "venue": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "connectUrl": {
+      "type": "string"
+     },
+     "how": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "venue": "alpaca",
+     "name": "Alpaca",
+     "connectUrl": "https://id.tradeglot.com/connect/venue/alpaca"
+    }
+   },
+   "ConnectionList": {
+    "type": "object",
+    "description": "The person's connections and what they can still connect.",
+    "required": [
+     "connected",
+     "canConnect",
+     "notAvailableYet"
+    ],
+    "properties": {
+     "connected": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Connection"
+      }
+     },
+     "canConnect": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/AvailableVenue"
+      }
+     },
+     "notAvailableYet": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/AvailableVenue"
+      }
+     }
+    },
+    "example": {
+     "connected": [
+      {
+       "venue": "coinbase",
+       "name": "Coinbase",
+       "via": "oauth",
+       "connectedAt": "2026-12-20T09:00:00.000Z",
+       "balancesReadable": true
+      }
+     ],
+     "canConnect": [],
+     "notAvailableYet": [
+      {
+       "venue": "alpaca",
+       "name": "Alpaca"
+      }
+     ]
+    }
+   },
+   "Balance": {
+    "type": "object",
+    "description": "One currency of a venue account. A venue fills either `balance`, or `free` and `locked`.",
+    "required": [
+     "currency"
+    ],
+    "properties": {
+     "currency": {
+      "type": "string"
+     },
+     "balance": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "free": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "locked": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "currency": "BTC",
+     "free": "0.25000000",
+     "locked": "0"
+    }
+   },
+   "BalanceList": {
+    "type": "object",
+    "description": "Balances of one connected venue, read only.",
+    "required": [
+     "venue",
+     "source",
+     "accounts",
+     "truncated"
+    ],
+    "properties": {
+     "venue": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "accounts": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Balance"
+      }
+     },
+     "truncated": {
+      "type": "boolean",
+      "description": "The list was cut at the page limit"
+     },
+     "borrowed": {
+      "type": "boolean",
+      "description": "The account also has loans not taken off these balances"
+     }
+    },
+    "example": {
+     "venue": "binance",
+     "source": "from your Binance account, read only",
+     "accounts": [
+      {
+       "currency": "BTC",
+       "free": "0.25000000",
+       "locked": "0"
+      }
+     ],
+     "truncated": false
+    }
+   },
+   "TerminalAccount": {
+    "type": "object",
+    "description": "A MetaTrader account as its terminal last sent it.",
+    "required": [
+     "mode",
+     "currency",
+     "balance",
+     "equity"
+    ],
+    "properties": {
+     "loginTail": {
+      "type": "string",
+      "description": "Last digits of the login"
+     },
+     "server": {
+      "type": "string"
+     },
+     "company": {
+      "type": "string"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "mode": {
+      "type": "string"
+     },
+     "leverage": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "hedging": {
+      "type": "boolean"
+     },
+     "balance": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "equity": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "margin": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "decimal"
+     },
+     "freeMargin": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "decimal"
+     },
+     "profit": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "decimal"
+     }
+    },
+    "example": {
+     "mode": "demo",
+     "currency": "USD",
+     "balance": "10000.00",
+     "equity": "10025.50",
+     "margin": "41.16",
+     "freeMargin": "9984.34",
+     "profit": "25.50"
+    }
+   },
+   "Position": {
+    "type": "object",
+    "description": "One open position.",
+    "required": [
+     "ticket",
+     "symbol",
+     "side",
+     "volume",
+     "openPrice"
+    ],
+    "properties": {
+     "ticket": {
+      "type": "string"
+     },
+     "symbol": {
+      "type": "string"
+     },
+     "side": {
+      "type": "string",
+      "description": "`buy` or `sell`"
+     },
+     "volume": {
+      "type": "string",
+      "format": "decimal",
+      "description": "Lots"
+     },
+     "openPrice": {
+      "type": "string",
+      "format": "decimal"
+     },
+     "price": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "decimal"
+     },
+     "stop": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "decimal"
+     },
+     "target": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "decimal"
+     },
+     "profit": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "decimal"
+     },
+     "swap": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "decimal"
+     },
+     "openedAt": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     }
+    },
+    "example": {
+     "ticket": "10203",
+     "symbol": "XAUUSD",
+     "side": "buy",
+     "volume": "0.10",
+     "openPrice": "4116.40",
+     "price": "4118.95",
+     "stop": "4106.40",
+     "target": null,
+     "profit": "25.50",
+     "swap": "0.00",
+     "openedAt": "2026-12-22T09:15:00.000Z"
+    }
+   },
+   "Terminal": {
+    "type": "object",
+    "description": "One linked MetaTrader terminal. Figures of an offline terminal are old.",
+    "required": [
+     "terminal",
+     "status",
+     "lastUpdate",
+     "account",
+     "positions",
+     "positionsTotal"
+    ],
+    "properties": {
+     "terminal": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "description": "`online`, `offline`, `waiting` or `demo_only`"
+     },
+     "lastUpdate": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     },
+     "account": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TerminalAccount"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "positions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Position"
+      }
+     },
+     "positionsTotal": {
+      "type": "integer"
+     }
+    },
+    "example": {
+     "terminal": "Home PC",
+     "status": "waiting",
+     "lastUpdate": null,
+     "account": null,
+     "positions": [],
+     "positionsTotal": 0
+    }
+   },
+   "PositionList": {
+    "type": "object",
+    "description": "The person's linked MetaTrader accounts and their open positions, read only.",
+    "required": [
+     "source",
+     "accounts"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "accounts": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Terminal"
+      }
+     }
+    },
+    "example": {
+     "source": "from your MT5 terminals, read only",
+     "accounts": [
+      {
+       "terminal": "Home PC",
+       "status": "online",
+       "lastUpdate": "2026-12-22T12:44:00.000Z",
+       "account": {
+        "mode": "demo",
+        "currency": "USD",
+        "balance": "10000.00",
+        "equity": "10025.50",
+        "margin": "41.16",
+        "freeMargin": "9984.34",
+        "profit": "25.50"
+       },
+       "positions": [
+        {
+         "ticket": "10203",
+         "symbol": "XAUUSD",
+         "side": "buy",
+         "volume": "0.10",
+         "openPrice": "4116.40",
+         "price": "4118.95",
+         "stop": "4106.40",
+         "target": null,
+         "profit": "25.50",
+         "swap": "0.00",
+         "openedAt": "2026-12-22T09:15:00.000Z"
+        }
+       ],
+       "positionsTotal": 1
+      }
+     ]
+    }
+   },
+   "CalendarEvent": {
+    "type": "object",
+    "description": "One official release. Dates only; no forecasts or results.",
+    "required": [
+     "id",
+     "kind",
+     "title",
+     "currency",
+     "impact",
+     "day",
+     "time",
+     "source",
+     "url"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "period": {
+      "type": "string"
+     },
+     "currency": {
+      "type": "string"
+     },
+     "impact": {
+      "type": "string",
+      "description": "TradeGlot's own rating: `low`, `medium` or `high`"
+     },
+     "day": {
+      "type": "string",
+      "format": "date"
+     },
+     "time": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time",
+      "description": "Null when the publisher gives no fixed time"
+     },
+     "source": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "id": "us_gdp:2026-12-23",
+     "kind": "us_gdp",
+     "title": "US GDP",
+     "currency": "USD",
+     "impact": "high",
+     "day": "2026-12-23",
+     "time": "2026-12-23T13:30:00.000Z",
+     "source": "bea",
+     "url": "https://www.bea.gov/news/schedule"
+    }
+   },
+   "CalendarSource": {
+    "type": "object",
+    "description": "A publisher; name it when you show its dates.",
+    "required": [
+     "id",
+     "name",
+     "url",
+     "license",
+     "checked"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "license": {
+      "type": "string"
+     },
+     "checked": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date-time"
+     }
+    },
+    "example": {
+     "id": "bea",
+     "name": "U.S. Bureau of Economic Analysis",
+     "url": "https://www.bea.gov/news/schedule",
+     "license": "Public domain",
+     "checked": "2026-12-22T08:07:08.964Z"
+    }
+   },
+   "Calendar": {
+    "type": "object",
+    "description": "Economic calendar for a range of days.",
+    "required": [
+     "from",
+     "to",
+     "known_until",
+     "events",
+     "sources",
+     "notice"
+    ],
+    "properties": {
+     "from": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "to": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "known_until": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "format": "date"
+     },
+     "events": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CalendarEvent"
+      }
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/CalendarSource"
+      }
+     },
+     "notice": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "from": "2026-12-22T00:00:00.000Z",
+     "to": "2026-12-29T00:00:00.000Z",
+     "known_until": "2028-01-19",
+     "events": [
+      {
+       "id": "us_gdp:2026-12-23",
+       "kind": "us_gdp",
+       "title": "US GDP",
+       "currency": "USD",
+       "impact": "high",
+       "day": "2026-12-23",
+       "time": "2026-12-23T13:30:00.000Z",
+       "source": "bea",
+       "url": "https://www.bea.gov/news/schedule"
+      }
+     ],
+     "sources": [
+      {
+       "id": "bea",
+       "name": "U.S. Bureau of Economic Analysis",
+       "url": "https://www.bea.gov/news/schedule",
+       "license": "Public domain",
+       "checked": "2026-12-22T08:07:08.964Z"
+      }
+     ],
+     "notice": "Dates from the official publishers named with each event; they can change them."
+    }
+   },
+   "Script": {
+    "type": "object",
+    "description": "A script in the community library. Not ranked by profit.",
+    "required": [
+     "id",
+     "owner",
+     "slug",
+     "title",
+     "description",
+     "tags",
+     "kind",
+     "visibility",
+     "version",
+     "uses",
+     "updatedAt"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "owner": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "kind": {
+      "type": "string"
+     },
+     "visibility": {
+      "type": "string",
+      "description": "`open`, `protected` or `invite-only`"
+     },
+     "license": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "version": {
+      "type": "integer"
+     },
+     "uses": {
+      "type": "integer"
+     },
+     "updatedAt": {
+      "type": "integer",
+      "format": "unix-ms",
+      "description": "Unix time in milliseconds"
+     }
+    },
+    "example": {
+     "id": "s_1f3a9c2b",
+     "owner": "lan",
+     "slug": "ema-ribbon",
+     "title": "EMA ribbon",
+     "description": "Six EMAs in one plot.",
+     "tags": [
+      "trend"
+     ],
+     "kind": "indicator",
+     "visibility": "open",
+     "license": "MIT",
+     "version": 2,
+     "uses": 14,
+     "updatedAt": 1797926400000
+    }
+   },
+   "ScriptPage": {
+    "type": "object",
+    "description": "One page of scripts.",
+    "required": [
+     "scripts",
+     "more"
+    ],
+    "properties": {
+     "scripts": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Script"
+      }
+     },
+     "more": {
+      "type": "boolean",
+      "description": "Another page follows"
+     }
+    },
+    "example": {
+     "scripts": [
+      {
+       "id": "s_1f3a9c2b",
+       "owner": "lan",
+       "slug": "ema-ribbon",
+       "title": "EMA ribbon",
+       "description": "Six EMAs in one plot.",
+       "tags": [
+        "trend"
+       ],
+       "kind": "indicator",
+       "visibility": "open",
+       "license": "MIT",
+       "version": 2,
+       "uses": 14,
+       "updatedAt": 1797926400000
+      }
+     ],
+     "more": false
+    }
+   },
+   "ScriptVersion": {
+    "type": "object",
+    "description": "One published version.",
+    "required": [
+     "version",
+     "visibility",
+     "publishedAt"
+    ],
+    "properties": {
+     "version": {
+      "type": "integer"
+     },
+     "visibility": {
+      "type": "string"
+     },
+     "license": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "notes": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "publishedAt": {
+      "type": "integer",
+      "format": "unix-ms",
+      "description": "Unix time in milliseconds"
+     }
+    },
+    "example": {
+     "version": 2,
+     "visibility": "open",
+     "license": "MIT",
+     "notes": "Faster colors",
+     "publishedAt": 1797926400000
+    }
+   },
+   "ScriptDetail": {
+    "type": "object",
+    "description": "A script with its versions.",
+    "required": [
+     "id",
+     "owner",
+     "slug",
+     "title",
+     "description",
+     "tags",
+     "kind",
+     "visibility",
+     "version",
+     "uses",
+     "updatedAt",
+     "versions"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "owner": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "kind": {
+      "type": "string"
+     },
+     "visibility": {
+      "type": "string"
+     },
+     "license": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "version": {
+      "type": "integer"
+     },
+     "uses": {
+      "type": "integer"
+     },
+     "updatedAt": {
+      "type": "integer",
+      "format": "unix-ms",
+      "description": "Unix time in milliseconds"
+     },
+     "versions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ScriptVersion"
+      }
+     }
+    },
+    "example": {
+     "id": "s_1f3a9c2b",
+     "owner": "lan",
+     "slug": "ema-ribbon",
+     "title": "EMA ribbon",
+     "description": "Six EMAs in one plot.",
+     "tags": [
+      "trend"
+     ],
+     "kind": "indicator",
+     "visibility": "open",
+     "license": "MIT",
+     "version": 2,
+     "uses": 14,
+     "updatedAt": 1797926400000,
+     "versions": [
+      {
+       "version": 2,
+       "visibility": "open",
+       "license": "MIT",
+       "notes": "Faster colors",
+       "publishedAt": 1797926400000
+      }
+     ]
+    }
+   },
+   "ScriptSource": {
+    "type": "object",
+    "description": "Source of an open script; keep its license and author.",
+    "required": [
+     "owner",
+     "slug",
+     "version",
+     "title",
+     "source"
+    ],
+    "properties": {
+     "owner": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "license": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "source": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "owner": "lan",
+     "slug": "ema-ribbon",
+     "version": 2,
+     "title": "EMA ribbon",
+     "license": "MIT",
+     "source": "glot 0.3\n\nindicator \"EMA ribbon\"\n\nplot(ta.ema(close, 20))\n"
+    }
+   },
+   "ClientRegistration": {
+    "type": "object",
+    "description": "A registered app. Keep `client_id`; registering again on every start is refused after a while.",
+    "required": [
+     "client_id",
+     "client_name",
+     "redirect_uris"
+    ],
+    "properties": {
+     "client_id": {
+      "type": "string"
+     },
+     "client_name": {
+      "type": "string"
+     },
+     "redirect_uris": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "example": {
+     "client_id": "tgc_example",
+     "client_name": "My tool",
+     "redirect_uris": [
+      "http://127.0.0.1:8765/callback"
+     ]
+    }
+   },
+   "TokenResponse": {
+    "type": "object",
+    "description": "Tokens as the server sends them.",
+    "required": [
+     "access_token",
+     "token_type",
+     "expires_in",
+     "refresh_token",
+     "scope"
+    ],
+    "properties": {
+     "access_token": {
+      "type": "string"
+     },
+     "token_type": {
+      "type": "string"
+     },
+     "expires_in": {
+      "type": "integer",
+      "description": "Seconds"
+     },
+     "refresh_token": {
+      "type": "string"
+     },
+     "scope": {
+      "type": "string"
+     }
+    },
+    "example": {
+     "access_token": "test-token",
+     "token_type": "Bearer",
+     "expires_in": 3600,
+     "refresh_token": "test-refresh-2",
+     "scope": "code market:read"
+    }
+   },
+   "WebhookEvent": {
+    "type": "object",
+    "description": "The envelope of a signed event (TGS-6 draft 0.1). TradeGlot does not send webhooks yet.",
+    "required": [
+     "id",
+     "type",
+     "spec",
+     "created_at",
+     "connection_id",
+     "seq",
+     "data"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Ignore an id you have already seen"
+     },
+     "type": {
+      "type": "string"
+     },
+     "spec": {
+      "type": "string"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "connection_id": {
+      "type": "string"
+     },
+     "seq": {
+      "type": "integer",
+      "description": "Order events of one connection by this"
+     },
+     "data": {
+      "type": "object",
+      "description": "Depends on `type`"
+     }
+    },
+    "example": {
+     "id": "evt_01JF7Q2M8C6Z",
+     "type": "order.filled",
+     "spec": "tg-webhook/0.1",
+     "created_at": "2026-12-17T08:30:00.120Z",
+     "connection_id": "con_5Tz8",
+     "seq": 418,
+     "data": {
+      "instrument": "TG:FX:XAUUSD",
+      "side": "buy",
+      "fill_price": "4116.40",
+      "paper": true
+     }
+    }
+   }
+  }
+ }
+}
