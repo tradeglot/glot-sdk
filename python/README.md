@@ -1,6 +1,6 @@
 # TradeGlot SDK for Python
 
-Python 3.11+, no dependencies, typed. Beta; not on PyPI yet. When it is: `pip install tradeglot`.
+Python 3.11+, no dependencies, typed. Beta: `pip install tradeglot`. Guide: [How do I use TradeGlot from TypeScript, Python or Go?](https://tradeglot.com/docs/partners/use-the-tradeglot-sdk/)
 
 ```python
 from tradeglot import TradeGlot

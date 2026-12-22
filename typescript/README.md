@@ -1,6 +1,6 @@
 # TradeGlot SDK for TypeScript
 
-Node 20+ or a browser, no dependencies. Beta; not on npm yet. When it is: `npm install @tradeglotnpm/sdk`.
+Node 20+ or a browser, no dependencies. Beta: `npm install @tradeglotnpm/sdk`. Guide: [How do I use TradeGlot from TypeScript, Python or Go?](https://tradeglot.com/docs/partners/use-the-tradeglot-sdk/)
 
 ```ts
 import { TradeGlot } from "@tradeglotnpm/sdk";
