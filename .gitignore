@@ -16,3 +16,4 @@ python/LICENSE
 python/NOTICE
 .mypy_cache/
 .tradeglot-session.json
+.tools/
