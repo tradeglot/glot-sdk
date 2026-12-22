@@ -1,6 +1,6 @@
 # Contributing to Glot SDK
 
-The SDKs are planned for a later Glot release. This repository holds the plan; there is no code yet.
+The three SDKs share one contract, [`openapi/tradeglot.yaml`](openapi/tradeglot.yaml). How they fit together: [docs/plan.md](docs/plan.md).
 
 ## Ways to help
 
@@ -13,6 +13,7 @@ The SDKs are planned for a later Glot release. This repository holds the plan; t
 ## Rules for every pull request
 
 - Sign the [CLA](CLA.md) once.
+- A change to the API surface goes into the contract first, then into all three SDKs with tests.
 - Run `just check` before you push; CI runs the same checks.
 - Write in standard English (US spelling). Numbers use the international format (4,116.40).
 - One topic per pull request. Files under 400 lines, functions under about 80 lines.

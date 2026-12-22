@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tradeglot"
+dynamic = ["version"]
+description = "Python SDK for TradeGlot: Glot code tools, reference prices, money-rule checks and read-only account data. It never places orders."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["tradeglot", "glot", "trading", "pine-script", "sdk"]
+classifiers = ["Development Status :: 4 - Beta", "Programming Language :: Python :: 3", "Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://tradeglot.com"
+Repository = "https://github.com/tradeglot/glot-sdk"
+
+[tool.hatch.version]
+path = "src/tradeglot/_http.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tradeglot"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src"]

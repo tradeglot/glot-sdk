@@ -1,0 +1,56 @@
+# Publishes one SDK. Runs only by hand on main, after the owner agreed to the release.
+# Setup, once: docs/releasing.md.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      sdk:
+        type: choice
+        required: true
+        options: [typescript, python, go]
+permissions:
+  contents: read
+jobs:
+  typescript:
+    if: inputs.sdk == 'typescript' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: { contents: read, id-token: write }
+    defaults: { run: { working-directory: typescript } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, registry-url: "https://registry.npmjs.org" }
+      - run: npm ci && npm run typecheck && npm run build && npm test
+      - run: npm publish --provenance --access public
+        env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+  python:
+    if: inputs.sdk == 'python' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install pytest==8.4.2 build==1.3.0
+      - run: python -m pytest -q
+        working-directory: python
+      - run: cp LICENSE NOTICE python/ && python -m build python
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with: { packages-dir: python/dist }
+  go:
+    if: inputs.sdk == 'go' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.23", cache: false }
+      - run: go vet ./... && go test ./...
+        working-directory: go
+      - name: Tag go/v<Version>, which the Go module proxy serves
+        run: |
+          tag="go/v$(sed -n 's/^const Version = "\(.*\)"/\1/p' go/http.go)"
+          git tag "$tag" && git push origin "$tag"
