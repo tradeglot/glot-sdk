@@ -1,6 +1,6 @@
 # TradeGlot SDK for Go
 
-Go 1.23+, standard library only. Beta; not released yet. When it is: `go get github.com/tradeglot/glot-sdk/go`.
+Go 1.23+, standard library only. Beta: `go get github.com/tradeglot/glot-sdk/go`. Guide: [How do I use TradeGlot from TypeScript, Python or Go?](https://tradeglot.com/docs/partners/use-the-tradeglot-sdk/)
 
 ```go
 client := tradeglot.New() // no account needed for these
