@@ -26,6 +26,6 @@ TypeScript, Python and Go SDKs for the TradeGlot public API, with types generate
 - Only code tools and reads: no method places, drafts, changes or cancels an order, or moves funds (`check_contract.py` refuses it).
 - No run-time dependencies in any SDK.
 - Never retry a token request: a refresh token sent twice ends the person's sign-in.
-- Publishing and making this repository public need the owner's approval.
+- Publishing needs the owner's approval.
 - Public repository rules: no internal paths, records or plan details (`python3 scripts/check_public.py`).
 - Docs, comments and commits in US English.
